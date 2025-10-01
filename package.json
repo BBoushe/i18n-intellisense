@@ -17,10 +17,114 @@
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
+		"configuration": {
+			"title": "i18n-intellisense",
+			"properties": {
+				"i18n-intellisense.activationPatterns": {
+					"description": "Translation function pattern to trigger suggestions.",
+					"type": "array",
+					"default": [
+						{
+							"name": "t() function",
+							"pattern": "t\\s*\\(\\s*['\"]([^'\"]*)",
+							"captureGroup": 1,
+							"fullPattern": "t\\s*\\(\\s*['\"]([^'\"]*)['\"](?:\\s*,\\s*['\"]([^'\"]*)['\"])?",
+							"defaultValueCaptureGroup": 2,
+							"enabled": true
+						},
+						{
+							"name": "T component",
+							"pattern": "<T\\s+[^>]*translationKey\\s*=\\s*['\"]([^'\"]*)",
+							"captureGroup": 1,
+							"fullPattern": "<T[^>]*?translationKey\\s*=\\s*['\"]([^'\"]*)['\"][^>]*?(?:defaultValue\\s*=\\s*['\"]([^'\"]*)['\"])?[^>]*?/?\\s*>",
+							"defaultValueCaptureGroup": 2,
+							"enabled": true
+						}
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"description": "Display name for this pattern"
+							},
+							"pattern": {
+								"type": "string",
+								"description": "Regex pattern for completions. Use () to capture the translation key."
+							},
+							"captureGroup": {
+								"type": "number",
+								"default": 1,
+								"description": "Which regex group contains the translation key for completions"
+							},
+							"fullPattern": {
+								"type": "string",
+								"description": "Regex pattern for diagnostics that can span multiple lines. Should capture both key and default value."
+							},
+							"defaultValueCaptureGroup": {
+								"type": "number",
+								"description": "Which regex group contains the default value (optional)"
+							},
+							"enabled": {
+								"type": "boolean",
+								"default": true,
+								"description": "Whether this pattern is active"
+							}
+						}
+					}
+				},
+				"i18n-intellisense.translationFiles": {
+					"description": "Translation file locations",
+					"type": "array",
+					"default": [
+						{
+							"name": "Default",
+							"pattern": "**data/locale/en-US/lang.json"
+						}
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"description": "Display name for this translation file"
+							},
+							"pattern": {
+								"type": "string",
+								"description": "Glob pattern to find translation files"
+							},
+							"path": {
+								"type": "string",
+								"description": "Direct path to translation file (alternative to pattern)"
+							}
+						}
+					}
+				},
+				"i18n-intellisense.missingKeyAction": {
+					"description": "What to do when a translation key is missing",
+					"type": "string",
+					"enum": [
+						"add",
+						"ignore",
+						"warn"
+					],
+					"default": "warn"
+				},
+				"i18n-intellisense.missingKeyPlaceholder": {
+					"description": "Placeholder text to use when adding a missing key",
+					"type": "string",
+					"default": "--ADD TRANSLATION--"
+				}
+			}
+		},
 		"commands": [
 			{
-				"command": "erp-i18n.reload",
+				"command": "i18n-intellisense.reload",
 				"title": "Reload Translations"
+			},
+			{
+				"command": "i18n-intellisense.addMissingKey",
+				"title": "Add Missing Translation Key"
 			}
 		]
 	},
