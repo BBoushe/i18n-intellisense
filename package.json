@@ -36,7 +36,7 @@
 							"name": "T component",
 							"pattern": "<T\\s+[^>]*translationKey\\s*=\\s*['\"]([^'\"]*)",
 							"captureGroup": 1,
-							"fullPattern": "<T[^>]*?translationKey\\s*=\\s*['\"]([^'\"]*)['\"][^>]*?(?:defaultValue\\s*=\\s*['\"]([^'\"]*)['\"])?[^>]*?/?\\s*>",
+							"fullPattern": "<T(?:\\s+[^>]*?)?\\s+translationKey\\s*=\\s*['\"]([^'\"]+)['\"](?:(?:\\s+[^>]*?)?\\s+defaultValue\\s*=\\s*['\"]([^'\"]+)['\"])?[^>]*?/?>",
 							"defaultValueCaptureGroup": 2,
 							"enabled": true
 						}
