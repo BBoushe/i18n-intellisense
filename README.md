@@ -77,4 +77,6 @@ You can author your README using Visual Studio Code. Here are some useful editor
 - TODO: option to change the value of the key if default is different in the coding file
 - TODO: option to add to change default key to that one that is already in the file
 - TODO: Add caching with file watchers
-- TODO: Add option to diable notifications in general or for certain events
+- TODO: Add option to diable notifications popups in general or for certain events
+- TODO: Change to run diagnostics per file instead of per workspace
+- TODO: Find a way to optimize extension

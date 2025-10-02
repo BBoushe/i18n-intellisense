@@ -1,5 +1,5 @@
+import { getActivationPatterns } from "../config";
 import { CompiledPattern, TranslationPattern } from "../types";
-import * as vscode from "vscode";
 
 class PatternService {
 	private compiledPatterns: CompiledPattern[] = [];
@@ -9,8 +9,7 @@ class PatternService {
 	}
 
 	loadFromConfig(): void {
-		const config = vscode.workspace.getConfiguration("i18n-intellisense");
-		const patterns: TranslationPattern[] = config.get("activationPatterns", []);
+		const patterns: TranslationPattern[] = getActivationPatterns();
 
 		this.compiledPatterns = patterns
 			.filter((p) => p.enabled)

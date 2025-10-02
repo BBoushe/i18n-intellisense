@@ -6,6 +6,8 @@ import {
 	getObjectValueByPath,
 	setNestedProperty,
 } from "../utils/translationHelpers";
+import { getMissingKeyPlaceholder, getTranslationFiles } from "../config";
+import { refreshAllDiagnostics } from "../providers/diagnosticProvider";
 
 class TranslationService {
 	private translations: LocaleEntry | null = null;
@@ -19,11 +21,7 @@ class TranslationService {
 			return;
 		}
 
-		const config = vscode.workspace.getConfiguration("i18n-intellisense");
-		const translationFiles: TranslationFile[] = config.get(
-			"translationFiles",
-			[]
-		);
+		const translationFiles: TranslationFile[] = getTranslationFiles();
 
 		this.translationFilePaths = [];
 		let allTranslations: LocaleEntry = {};
@@ -220,18 +218,15 @@ class TranslationService {
 
 	async addMissingTranslationKey(
 		key: string,
-		defaultValue: string = ""
+		defaultValue: string = "",
+		diagnosticCollection: vscode.DiagnosticCollection
 	): Promise<void> {
 		if (!this.translationFilePaths.length) {
 			vscode.window.showErrorMessage("No translation file paths configured.");
 			return;
 		}
 
-		const config = vscode.workspace.getConfiguration("i18n-intellisense");
-		const placeholder = config.get(
-			"missingKeyPlaceholder",
-			"--ADD TRANSLATION--"
-		);
+		const placeholder = getMissingKeyPlaceholder();
 		const valueToAdd = defaultValue || placeholder;
 
 		// Use the first configured translation file path for adding missing keys
@@ -254,8 +249,7 @@ class TranslationService {
 			);
 
 			await this.loadTranslations();
-			// ? What about the refreshing of diagnostics?
-			// refreshAllDiagnostics(diagnosticCollection);
+			refreshAllDiagnostics(diagnosticCollection);
 		} catch (err) {
 			console.error("Error adding missing translation key:", err);
 			vscode.window.showErrorMessage(
