@@ -18,7 +18,7 @@ export function registerUpdateDiagnosticsProvider(
 	return diagnosticCollection;
 }
 
-function updateDiagnostics(
+export function updateDiagnostics(
 	document: vscode.TextDocument,
 	diagnosticCollection: vscode.DiagnosticCollection
 ): void {

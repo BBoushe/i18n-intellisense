@@ -47,7 +47,12 @@ class TranslationService {
 					);
 				} else if (fileConfig.path) {
 					const workspaceRoot =
-						vscode.workspace.workspaceFolders![0].uri.fsPath;
+						vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+
+					if (!workspaceRoot) {
+						return;
+					}
+
 					const fullPath = path.resolve(workspaceRoot, fileConfig.path);
 					filePaths = [fullPath];
 					console.log("Using direct path: ", fullPath);

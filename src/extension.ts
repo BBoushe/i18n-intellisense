@@ -14,8 +14,14 @@ import { affectsConfiguration } from "./config";
 
 export async function activate(context: vscode.ExtensionContext) {
 	// Initialize services
-	patternService.loadFromConfig();
-	await translationService.loadTranslations();
+	const initServices = async () => {
+		patternService.loadFromConfig();
+		await translationService.loadTranslations();
+	};
+
+	if (vscode.workspace.workspaceFolders) {
+		await initServices();
+	}
 
 	// Providers
 	registerCompletionProvider(context);
@@ -26,21 +32,29 @@ export async function activate(context: vscode.ExtensionContext) {
 	registerReloadCommand(context, diagnosticCollection);
 	registerAddMissingKeyCommand(context, diagnosticCollection);
 
+	// Reinitialize on new workspace folder
+	const workspaceWatcher = vscode.workspace.onDidChangeWorkspaceFolders(
+		async () => {
+			console.log("Workspace folders changed, reinitializing...");
+			await initServices();
+			refreshAllDiagnostics(diagnosticCollection);
+		}
+	);
+
 	// Watch for configuration changes
-	const configWatcher = vscode.workspace.onDidChangeConfiguration((e) => {
+	const configWatcher = vscode.workspace.onDidChangeConfiguration(async (e) => {
 		if (affectsConfiguration(e)) {
 			console.log("Configuration changed, reloading...");
-			patternService.loadFromConfig();
-			translationService.loadTranslations();
+			await initServices();
 			refreshAllDiagnostics(diagnosticCollection);
 		}
 	});
 
-	context.subscriptions.push(configWatcher);
+	context.subscriptions.push(configWatcher, workspaceWatcher);
 
-	console.log("ERP i18n extension is now active!");
+	console.log("i18n Intellisense extension is now active!");
 }
 
 export function deactivate() {
-	console.log("ERP i18n extension is now deactivated");
+	console.log("i18n Intellisense extension is now deactivated");
 }

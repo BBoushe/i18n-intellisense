@@ -108,7 +108,7 @@
 						"ignore",
 						"warn"
 					],
-					"default": "warn"
+					"default": "add"
 				},
 				"i18n-intellisense.missingKeyPlaceholder": {
 					"description": "Placeholder text to use when adding a missing key",

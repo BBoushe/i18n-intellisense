@@ -1,0 +1,8 @@
+{
+	"common": {
+		"greeting": "Hello",
+		"button": {
+			"save": "Save Changes"
+		}
+	}
+}
