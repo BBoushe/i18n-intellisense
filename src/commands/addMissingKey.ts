@@ -1,22 +1,23 @@
 import * as vscode from "vscode";
-import { refreshAllDiagnostics } from "../providers/diagnosticProvider";
 import { translationService } from "../services/translationService";
-import { patternService } from "../services/patternService";
 
-export function registerReloadCommand(
+export function registerAddMissingKeyCommand(
 	context: vscode.ExtensionContext,
 	diagnosticCollection: vscode.DiagnosticCollection
 ): void {
-	// Add a command to manually reload translations
+	// Command to add a missing translation key
 	const command = vscode.commands.registerCommand(
-		"i18n-intellisense.reload",
-		() => {
-			console.log("Manually reloading translations...");
-			patternService.loadFromConfig();
-			translationService.loadTranslations();
-			refreshAllDiagnostics(diagnosticCollection);
+		"i18n-intellisense.addMissingKey",
+		async (
+			translationKey: string,
+			defaultValue: string = "--ADD TRANSLATION--"
+		) => {
+			await translationService.addMissingTranslationKey(
+				translationKey,
+				defaultValue,
+				diagnosticCollection
+			);
 		}
 	);
-
 	context.subscriptions.push(command);
 }

@@ -22,17 +22,15 @@ export function updateDiagnostics(
 	document: vscode.TextDocument,
 	diagnosticCollection: vscode.DiagnosticCollection
 ): void {
-	const compiledPatterns = patternService.getCompiledPatterns();
-	if (!translationService.getTranslations() || compiledPatterns.length === 0) {
-		console.log("Skipping diagnostics: no translations or patterns");
+	const missingKeyAction = getMissingKeyAction();
+	if (missingKeyAction === "ignore") {
+		console.log("Missing key action is ignore, skipping");
 		return;
 	}
 
-	const missingKeyAction = getMissingKeyAction();
-	console.log("Missing key action:", missingKeyAction);
-
-	if (missingKeyAction === "ignore") {
-		console.log("Missing key action is ignore, skipping");
+	const compiledPatterns = patternService.getCompiledPatterns();
+	if (!translationService.getTranslations() || compiledPatterns.length === 0) {
+		console.log("Skipping diagnostics: no translations or patterns");
 		return;
 	}
 
@@ -67,7 +65,7 @@ export function updateDiagnostics(
 				const range = new vscode.Range(startPos, endPos);
 
 				const severity =
-					missingKeyAction === "warn"
+					missingKeyAction === "add"
 						? vscode.DiagnosticSeverity.Warning
 						: vscode.DiagnosticSeverity.Information;
 

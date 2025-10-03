@@ -12,6 +12,7 @@ import { refreshAllDiagnostics } from "../providers/diagnosticProvider";
 class TranslationService {
 	private translations: LocaleEntry | null = null;
 	private translationFilePaths: string[] = [];
+	private isSavingFromServiceSideEffect = false;
 
 	// TODO: Update translation function
 	async loadTranslations(): Promise<void> {
@@ -243,6 +244,8 @@ class TranslationService {
 			setNestedProperty(this.translations, key, valueToAdd);
 
 			const updatedContent = JSON.stringify(this.translations, null, 2);
+
+			this.isSavingFromServiceSideEffect = true;
 			await fs.promises.writeFile(filePath, updatedContent, "utf8");
 
 			const message = defaultValue
@@ -253,15 +256,28 @@ class TranslationService {
 				`${message} to ${path.basename(filePath)}`
 			);
 
-			await this.loadTranslations();
+			// await this.loadTranslations();
 			refreshAllDiagnostics(diagnosticCollection);
+
+			setTimeout(() => {
+				this.isSavingFromServiceSideEffect = false;
+			}, 150);
 		} catch (err) {
+			this.isSavingFromServiceSideEffect = false;
 			console.error("Error adding missing translation key:", err);
 			vscode.window.showErrorMessage(
 				`Failed to add missing translation key: ${err}`
 			);
 			return;
 		}
+	}
+
+	shouldSkipReload(): boolean {
+		return this.isSavingFromServiceSideEffect;
+	}
+
+	resetSkipReloadFlag(): void {
+		this.isSavingFromServiceSideEffect = false;
 	}
 }
 

@@ -1,16 +1,15 @@
 import * as vscode from "vscode";
-
-import { patternService } from "./services/patternService";
-import { translationService } from "./services/translationService";
+import { registerAddMissingKeyCommand } from "./commands/addMissingKey";
+import { registerReloadCommand } from "./commands/reload";
+import { affectsConfiguration } from "./config";
+import { registerCodeActionsProvider } from "./providers/codeActionProvider";
 import { registerCompletionProvider } from "./providers/completionProvider";
 import {
-	refreshAllDiagnostics,
 	registerUpdateDiagnosticsProvider,
+	refreshAllDiagnostics,
 } from "./providers/diagnosticProvider";
-import { registerCodeActionsProvider } from "./providers/codeActionProvider";
-import { registerReloadCommand } from "./commands/addMissingKey";
-import { registerAddMissingKeyCommand } from "./commands/reload";
-import { affectsConfiguration } from "./config";
+import { patternService } from "./services/patternService";
+import { translationService } from "./services/translationService";
 
 export async function activate(context: vscode.ExtensionContext) {
 	// Initialize services
@@ -50,7 +49,32 @@ export async function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	context.subscriptions.push(configWatcher, workspaceWatcher);
+	const translationWatcher = vscode.workspace.onDidSaveTextDocument(
+		async (document) => {
+			const translationFiles = translationService.getTranslationFilePaths();
+			if (
+				translationFiles.includes(document.fileName) &&
+				!translationService.shouldSkipReload()
+			) {
+				console.log(
+					`Translation file ${document.fileName} saved, reloading translations...`
+				);
+				await translationService.loadTranslations();
+				refreshAllDiagnostics(diagnosticCollection);
+			}
+
+			// Reset the skip reload flag after handling the save
+			setTimeout(() => {
+				translationService.resetSkipReloadFlag();
+			}, 150);
+		}
+	);
+
+	context.subscriptions.push(
+		configWatcher,
+		workspaceWatcher,
+		translationWatcher
+	);
 
 	console.log("i18n Intellisense extension is now active!");
 }
