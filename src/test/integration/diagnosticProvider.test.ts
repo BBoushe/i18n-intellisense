@@ -39,17 +39,17 @@ suite("Diagnostic Provider Integration", () => {
 	// Mock patterns matching t() and <T /> syntax
 	const mockPatterns: CompiledPattern[] = [
 		{
-			name: "t-function",
-			regex: /t\(\s*["']([^"']*)["']/,
-			fullRegex: /t\(\s*["']([^"']*)["'](?:\s*,\s*["']([^"']*)["'])?\s*\)/gs,
+			name: "t() function",
+			regex: /\bt\s*\(\s*['"]([^'"]*)/,
+			fullRegex: /\bt\s*\(\s*['"]([^'"]*)['"](?:\s*,\s*['"]([^'"]*)['"])?/g,
 			captureGroup: 1,
 			defaultValueCaptureGroup: 2,
 		},
 		{
-			name: "T-component",
-			regex: /<T\s+translationKey=["']([^"']*)["']/,
+			name: "T component",
+			regex: /(?<!\b)<T\s+[^>]*translationKey\s*=\s*['"]([^'"]*)/,
 			fullRegex:
-				/<T\s+translationKey=["']([^"']*)["'](?:\s+defaultValue=["']([^"']*)["'])?\s*\/>/gs,
+				/(?<!\b)<T(?:\s+[^>]*?)?\s+translationKey\s*=\s*['"]([^'"]+)['"](?:(?:\s+[^>]*?)?\s+defaultValue\s*=\s*['"]([^'"]+)['"])?[^>]*?\/?>/g,
 			captureGroup: 1,
 			defaultValueCaptureGroup: 2,
 		},
@@ -155,6 +155,35 @@ suite("Diagnostic Provider Integration", () => {
 		);
 	});
 
+	test("should not create diagnostic for partial matches", async () => {
+		const content =
+			'test("common.greeting", "Default value");\n' +
+			't("common.button.save", "Default value");\n' +
+			'<T translationKey="common.button.cancel-new" />' +
+			'<commonT translationKey="common.button.cancel" />' +
+			'"some.key.string".split(".")';
+
+		const doc = await vscode.workspace.openTextDocument({
+			language: "typescriptreact",
+			content,
+		});
+
+		updateDiagnostics(doc, diagnosticCollection);
+		const diagnostics = diagnosticCollection.get(doc.uri);
+
+		assert.ok(diagnostics, "Diagnostics should exist");
+		assert.strictEqual(
+			diagnostics.length,
+			1,
+			"Should create diagnostic only for valid pattern match"
+		);
+
+		assert.strictEqual(
+			diagnostics[0]!.message,
+			"Missing translation key: common.button.cancel-new"
+		);
+	});
+
 	test("should identify missing keys alongside existing ones", async () => {
 		const content =
 			't("common.greeting");\n' +
@@ -207,13 +236,13 @@ suite("Diagnostic Provider Integration", () => {
 		const firstData = (sorted[0] as any).data;
 		assert.strictEqual(firstData.translationKey, "missing.default");
 		assert.strictEqual(firstData.defaultValue, "My Default Value");
-		assert.strictEqual(firstData.patternName, "t-function");
+		assert.strictEqual(firstData.patternName, "t() function");
 
 		// Check second diagnostic with default value
 		const secondData = (sorted[1] as any).data;
 		assert.strictEqual(secondData.translationKey, "missing.jsx");
 		assert.strictEqual(secondData.defaultValue, "JSX Default");
-		assert.strictEqual(secondData.patternName, "T-component");
+		assert.strictEqual(secondData.patternName, "T component");
 	});
 
 	test("should respect 'info' severity setting", async () => {
