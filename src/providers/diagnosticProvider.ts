@@ -38,9 +38,8 @@ export function updateDiagnostics(
 	const text = document.getText();
 
 	for (const pattern of compiledPatterns) {
-		const regexToUse = pattern.fullRegex
-			? new RegExp(pattern.fullRegex.source, "gs")
-			: new RegExp(pattern.regex.source, "g");
+		const regexToUse =
+			pattern.fullRegex || new RegExp(pattern.regex.source, "gs");
 
 		let match;
 		while ((match = regexToUse.exec(text)) !== null) {

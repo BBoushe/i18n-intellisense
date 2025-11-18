@@ -23,7 +23,7 @@ class PatternService {
 	private compilePattern(pattern: TranslationPattern): CompiledPattern {
 		return {
 			name: pattern.name,
-			regex: new RegExp(pattern.pattern),
+			regex: new RegExp(pattern.pattern, "g"),
 			captureGroup: pattern.captureGroup || 1,
 			fullRegex: pattern.fullPattern
 				? new RegExp(pattern.fullPattern, "gs")

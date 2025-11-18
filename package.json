@@ -28,7 +28,7 @@
 							"name": "t() function",
 							"pattern": "\\bt\\s*\\(\\s*['\"]([^'\"]*)",
 							"captureGroup": 1,
-							"fullPattern": "\\bt\\s*\\(\\s*['\"]([^'\"]*)['\"](?:\\s*,\\s*['\"]([^'\"]*)['\"])?",
+							"fullPattern": "\\bt\\s*\\(\\s*['\"]([^'\"]*)['\"](?:\\s*,\\s*['\"]([^'\"]*)['\"])?\\s*\\)",
 							"defaultValueCaptureGroup": 2,
 							"enabled": true
 						},
@@ -36,7 +36,7 @@
 							"name": "T component",
 							"pattern": "(?<!\\b)<T\\s+[^>]*translationKey\\s*=\\s*['\"]([^'\"]*)",
 							"captureGroup": 1,
-							"fullPattern": "(?<!\\b)<T(?:\\s+[^>]*?)?\\s+translationKey\\s*=\\s*['\"]([^'\"]+)['\"](?:(?:\\s+[^>]*?)?\\s+defaultValue\\s*=\\s*['\"]([^'\"]+)['\"])?[^>]*?/?>",
+							"fullPattern": "(?<!\\b)<T(?:\\s+[^>]*?)?\\s+translationKey\\s*=\\s*['\"]([^'\"]+)['\"](?:(?:\\s+[^>]*?)?\\s+defaultValue\\s*=\\s*['\"]([^'\"]+)['\"])?[^>]*?(?:\\s*/)?\\s*>",
 							"defaultValueCaptureGroup": 2,
 							"enabled": true
 						}
